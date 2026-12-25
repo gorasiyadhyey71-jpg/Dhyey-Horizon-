@@ -25,18 +25,10 @@ p{color:#9ab;font-size:12px;letter-spacing:4px;margin-bottom:30px}
 <div id="hud"><span id="spd">0</span> <small style="font-size:11px;color:#aaa">KM/H</small></div>
 <div class="btn" id="l">◀</div><div class="btn" id="r">▶</div><div class="btn" id="g">▲</div><div class="btn" id="b">▼</div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://jsdelivr.net",
-    "three/addons/": "https://jsdelivr.net"
-  }
-}
-</script>
-<script type="module">
-import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+<script src="https://cloudflare.com"></script>
+<script src="https://jsdelivr.net"></script>
 
+<script>
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
 scene.fog=new THREE.FogExp2(0x87ceeb,0.0016);
@@ -47,8 +39,8 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.1));
-const sun=new THREE.DirectionalLight(0xfff5e4,2);
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1.2));
+const sun=new THREE.DirectionalLight(0xfff5e4,1.8);
 sun.position.set(100,150,80);sun.castShadow=true;scene.add(sun);
 
 const tl=new THREE.TextureLoader();
@@ -63,7 +55,8 @@ const r2=new THREE.Mesh(new THREE.PlaneGeometry(22,2400),rMat);r2.rotation.x=-Ma
 
 const car=new THREE.Group();scene.add(car);
 const msg=document.getElementById('msg');
-new GLTFLoader().load('car.glb',g=>{
+
+new THREE.GLTFLoader().load('car.glb',g=>{
   const m=g.scene,b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3());
   m.scale.setScalar(4.5/Math.max(s.x,s.y,s.z));m.rotation.y=Math.PI;car.add(m);msg.style.display='none';
 },undefined,()=>{msg.innerText='car.glb nahi mili!';});
