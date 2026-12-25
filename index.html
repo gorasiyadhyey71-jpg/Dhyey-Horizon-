@@ -14,15 +14,11 @@ p{color:#9ab;font-size:12px;letter-spacing:4px;margin-bottom:30px}
 #msg{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:#000c;color:#00f2fe;padding:8px 18px;border-radius:20px;font-size:13px;z-index:30}
 #hud{position:absolute;top:15px;right:15px;background:#0a0f19dd;border:1px solid #ffffff22;padding:10px 18px;border-radius:12px;color:#00f2fe;font-size:28px;font-weight:800;display:none}
 #cam{position:absolute;top:15px;left:15px;background:#0a0f19dd;color:#00f2fe;border:1px solid #00f2fe66;padding:10px 14px;border-radius:10px;font-weight:700;display:none}
-
-/* Realistic Touch Steering Wheel */
 #wheel-wrap{position:absolute;bottom:22px;left:25px;width:130px;height:130px;display:none;touch-action:none;z-index:15}
 #wheel{width:100%;height:100%;border-radius:50%;border:10px solid #1e2736;box-shadow:0 0 0 3px #00f2fe88,inset 0 0 12px #000;background:radial-gradient(circle,transparent 48%,#1e2736 50%);position:relative;display:flex;justify-content:center;align-items:center}
 #wheel::before{content:'';position:absolute;width:100%;height:10px;background:#1e2736}
 #wheel::after{content:'';position:absolute;width:10px;height:50%;bottom:0;background:#1e2736}
 #wheel-hub{width:34px;height:34px;border-radius:50%;background:#00f2fe;z-index:2;border:3px solid #090d16}
-
-/* Gas & Brake Pedals */
 .pedal{position:absolute;bottom:25px;border-radius:12px;color:#fff;font-weight:800;font-size:14px;display:none;justify-content:center;align-items:center;touch-action:none;border:2px solid #ffffff44}
 #gas{right:25px;width:65px;height:105px;background:linear-gradient(180deg,#00c85399,#007e33cc)}
 #brk{right:105px;width:65px;height:75px;background:linear-gradient(180deg,#ff174499,#b71c1ccc)}
@@ -33,14 +29,12 @@ p{color:#9ab;font-size:12px;letter-spacing:4px;margin-bottom:30px}
 <div id="msg">Loading Porsche...</div>
 <button id="cam">🎥 Cam</button>
 <div id="hud"><span id="spd">0</span> <small style="font-size:11px;color:#aaa">KM/H</small></div>
-
 <div id="wheel-wrap"><div id="wheel"><div id="wheel-hub"></div></div></div>
 <div class="pedal" id="brk">BRAKE</div>
 <div class="pedal" id="gas">GAS</div>
 
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
-
 <script>
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x7ec0ee);
@@ -54,29 +48,25 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.95;
 document.body.appendChild(renderer.domElement);
 
-// Balanced Lighting so Car & Road Colors Look Natural
 scene.add(new THREE.AmbientLight(0xffffff,0.9));
 scene.add(new THREE.HemisphereLight(0xddeeff,0x2a3b22,0.8));
 const sun=new THREE.DirectionalLight(0xfff5e4,1.1);
 sun.position.set(100,160,80);sun.castShadow=true;scene.add(sun);
 
-// Procedural Dark Grey Asphalt Road with White Lines
 function makeRoadTex(){
   const c=document.createElement('canvas');c.width=512;c.height=512;
   const x=c.getContext('2d');
   x.fillStyle='#2a2d34';x.fillRect(0,0,512,512);
-  for(let i=0;i<8000;i++){x.fillStyle=Math.random()>0.5?'#ffffff08':'#00000012';x.fillRect(Math.random()*512,Math.random()*512,2,2);}
+  for(let i=0;i<6000;i++){x.fillStyle=Math.random()>0.5?'#ffffff08':'#00000012';x.fillRect(Math.random()*512,Math.random()*512,2,2);}
   x.fillStyle='#ffffff';x.fillRect(18,0,10,512);x.fillRect(484,0,10,512);
-  x.fillStyle='#ffffff';x.fillRect(250,40,12,180);x.fillRect(250,300,12,180);
+  x.fillRect(250,40,12,180);x.fillRect(250,300,12,180);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,100);
   return t;
 }
 
-// Green Grass Ground
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:0x2e5222,roughness:0.95}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 
-// City Road Grid
 const rMat=new THREE.MeshStandardMaterial({map:makeRoadTex(),roughness:0.8});
 [-240,0,240].forEach(pos=>{
   const rZ=new THREE.Mesh(new THREE.PlaneGeometry(22,2400),rMat);
@@ -85,7 +75,6 @@ const rMat=new THREE.MeshStandardMaterial({map:makeRoadTex(),roughness:0.8});
   rX.rotation.x=-Math.PI/2;rX.rotation.z=Math.PI/2;rX.position.set(0,0.05,pos);rX.receiveShadow=true;scene.add(rX);
 });
 
-// Build City Buildings & Trees
 function makeBuildingTex(color){
   const c=document.createElement('canvas');c.width=128;c.height=256;
   const x=c.getContext('2d');x.fillStyle=color;x.fillRect(0,0,128,256);
@@ -97,19 +86,16 @@ function makeBuildingTex(color){
   }
   return new THREE.CanvasTexture(c);
 }
-const bColors=['#34495e','#2c3e50','#4a5568','#3d4852','#2b3a4a'];
-const bMats=bColors.map(col=>new THREE.MeshStandardMaterial({map:makeBuildingTex(col),roughness:0.4}));
+const bMats=['#34495e','#2c3e50','#4a5568','#3d4852'].map(col=>new THREE.MeshStandardMaterial({map:makeBuildingTex(col),roughness:0.4}));
 
 for(let gx=-480;gx<=480;gx+=60){
   for(let gz=-480;gz<=480;gz+=60){
-    // Keep roads clear
     if(Math.abs(gx%240)<26 || Math.abs(gz%240)<26) continue;
     if(Math.random()>0.28){
       const h=22+Math.random()*65,w=24+Math.random()*14,d=24+Math.random()*14;
       const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),bMats[Math.floor(Math.random()*bMats.length)]);
       b.position.set(gx,h/2,gz);b.castShadow=true;b.receiveShadow=true;scene.add(b);
     }else{
-      // City Park Tree
       const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.7,4),new THREE.MeshStandardMaterial({color:0x4a3525}));
       tr.position.set(gx,2,gz);
       const lv=new THREE.Mesh(new THREE.ConeGeometry(4,10,7),new THREE.MeshStandardMaterial({color:0x1e4616}));
@@ -118,7 +104,6 @@ for(let gx=-480;gx<=480;gx+=60){
   }
 }
 
-// Distant Mountains
 const mMat=new THREE.MeshStandardMaterial({color:0x4a5568});
 for(let i=0;i<32;i++){
   const a=(i/32)*Math.PI*2,dist=750+Math.random()*150,h=120+Math.random()*140;
@@ -126,19 +111,12 @@ for(let i=0;i<32;i++){
   m.position.set(Math.cos(a)*dist,h/2-5,Math.sin(a)*dist);scene.add(m);
 }
 
-// Load Porsche Car with Proper Lighting Material Fix
 const car=new THREE.Group();scene.add(car);
 const msg=document.getElementById('msg');
 new THREE.GLTFLoader().load('car.glb',g=>{
   const m=g.scene,b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3());
   m.scale.setScalar(4.5/Math.max(s.x,s.y,s.z));
-  m.traverse(c=>{
-    if(c.isMesh && c.material){
-      c.material.metalness=0.35;
-      c.material.roughness=0.4;
-      c.castShadow=true;
-    }
-  });
+  m.traverse(c=>{if(c.isMesh&&c.material){c.material.metalness=0.35;c.material.roughness=0.4;c.castShadow=true;}});
   m.rotation.y=Math.PI;car.add(m);msg.style.display='none';
 },undefined,()=>{msg.innerText='car.glb nahi mili!';});
 
@@ -151,7 +129,6 @@ document.getElementById('play').onclick=()=>{
 };
 document.getElementById('cam').onclick=()=>{camMode=(camMode+1)%2;};
 
-// Touch Steering Wheel Logic
 const wheelWrap=document.getElementById('wheel-wrap');
 const wheelEl=document.getElementById('wheel');
 let wheelActive=false;
@@ -188,5 +165,17 @@ function loop(){
 
   car.rotation.y=ang;car.position.x-=Math.sin(ang)*spd;car.position.z-=Math.cos(ang)*spd;
   document.getElementById('spd').innerText=Math.abs(Math.round(spd*150));
+
+  const off=(camMode==0?new THREE.Vector3(0,3.2,8):new THREE.Vector3(0,1.6,0.4)).applyAxisAngle(new THREE.Vector3(0,1,0),ang);
+  camera.position.lerp(car.position.clone().add(off),0.12);
+  camera.lookAt(car.position.clone().add(new THREE.Vector3(0,1.2,0)));
+  renderer.render(scene,camera);
+}
+onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);};
+loop();
+</script>
+</body>
+</html>
+
 
 
