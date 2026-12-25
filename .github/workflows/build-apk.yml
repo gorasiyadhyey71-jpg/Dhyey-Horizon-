@@ -16,7 +16,9 @@ jobs:
           mkdir -p www
           cp index.html *.glb *.jpg *.png www/ 2>/dev/null || true
           npm init -y
-          npm i @capacitor/core @capacitor/cli @capacitor/android
+          npm i three@0.128.0 @capacitor/core @capacitor/cli @capacitor/android
+          cp node_modules/three/build/three.min.js www/
+          cp node_modules/three/examples/js/loaders/GLTFLoader.js www/
           npx cap init "Dhyey Horizon" "com.dhyey.horizon" --web-dir=www
           npx cap add android
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/' android/app/src/main/AndroidManifest.xml
